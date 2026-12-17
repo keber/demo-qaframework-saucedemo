@@ -54,11 +54,12 @@ jobs:
       - name: Stage audit and Playwright reports
         id: stage
         if: ${{ !cancelled() && (steps.playwright.outcome == 'success' || steps.playwright.outcome == 'failure') }}
-        working-directory: .
         run: |
-          test -s qa/07-automation/e2e/playwright-report/index.html
-          cp -a docs "$RUNNER_TEMP/pages"
-          cp -a qa/07-automation/e2e/playwright-report "$RUNNER_TEMP/pages/playwright-report"
+          test -s playwright-report/index.html
+          cp -a ../../../docs "$RUNNER_TEMP/pages"
+          cp -a playwright-report "$RUNNER_TEMP/pages/playwright-report"
+          node scripts/summarize-results.js
+          node scripts/add-html-summary.js results/summary.json "$RUNNER_TEMP/pages/playwright-report/index.html"
       - name: Upload Pages artifact
         id: upload
         if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
