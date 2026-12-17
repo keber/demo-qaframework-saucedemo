@@ -1,0 +1,82 @@
+name: Playwright report on GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/playwright-pages.yml'
+      - 'docs/**'
+      - 'qa/07-automation/e2e/**'
+      - 'qa/qa-framework.config.json'
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      report_uploaded: ${{ steps.upload.outcome == 'success' }}
+    defaults:
+      run:
+        working-directory: qa/07-automation/e2e
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: qa/07-automation/e2e/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run Playwright
+        id: playwright
+        env:
+          # These are the public accounts listed on the SauceDemo sign-in page.
+          QA_BASE_URL: https://www.saucedemo.com
+          QA_USER_EMAIL: standard_user
+          QA_USER_PASSWORD: secret_sauce
+          QA_USER_STANDARD_USER_USERNAME: standard_user
+          QA_USER_LOCKED_OUT_USER_USERNAME: locked_out_user
+          QA_USER_PROBLEM_USER_USERNAME: problem_user
+          QA_USER_PERFORMANCE_GLITCH_USER_USERNAME: performance_glitch_user
+          QA_USER_ERROR_USER_USERNAME: error_user
+          QA_USER_VISUAL_USER_USERNAME: visual_user
+        run: npm run test:all
+      - name: Stage audit and Playwright reports
+        id: stage
+        if: ${{ !cancelled() && (steps.playwright.outcome == 'success' || steps.playwright.outcome == 'failure') }}
+        working-directory: .
+        run: |
+          test -s qa/07-automation/e2e/playwright-report/index.html
+          cp -a docs "$RUNNER_TEMP/pages"
+          cp -a qa/07-automation/e2e/playwright-report "$RUNNER_TEMP/pages/playwright-report"
+      - name: Upload Pages artifact
+        id: upload
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    needs: test
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.outputs.report_uploaded == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy both reports
+        id: deployment
+        uses: actions/deploy-pages@v4

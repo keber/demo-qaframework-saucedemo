@@ -92,6 +92,8 @@ Regla clave del framework aplicada: **los tests afirman lo que exige la especifi
 
 **Reporte HTML publicado:** https://keber.dev/demo-qaframework-saucedemo/
 
+El [reporte HTML de Playwright](https://keber.dev/demo-qaframework-saucedemo/playwright-report/) muestra la última ejecución publicada por el [workflow de GitHub Actions](https://github.com/keber/demo-qaframework-saucedemo/actions/workflows/playwright-pages.yml). Puedes iniciar una nueva ejecución con **Run workflow** en `main`.
+
 ### Origen y propósito
 
 Después de generar la suite, se auditó con [`@keber/qa-suite-audit`](https://www.npmjs.com/package/@keber/qa-suite-audit) 0.1.0, una herramienta de auditoría repetible y basada en evidencia para suites de pruebas automatizadas. Implementa la rúbrica de 7 criterios publicada por Adriana Troche Robles en [Calidad sin Humo](https://calidadsinhumo.com/guias/rubrica-para-juzgar-una-suite-de-tests/): Oráculo, Sensibilidad, Determinismo, Diagnóstico, Cobertura de reglas de negocio, Vida en CI y Mantenibilidad, en una escala de 0 a 3.
