@@ -104,6 +104,7 @@ const styles = `
   #run-outcome-summary button span { display: block; font-weight: 600; }
   #run-outcome-summary button strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   #run-outcome-summary .outcome-panel { margin-top: 8px; }
+  #run-outcome-summary .outcome-panel[hidden] { display: none; }
   #run-outcome-summary h3 { margin: 0; font-size: 16px; }
   #run-outcome-summary ul { max-height: 26rem; overflow-y: auto; margin: 8px 0 0; padding: 0 24px; }
   #run-outcome-summary li { padding: 6px 0; overflow-wrap: anywhere; }
