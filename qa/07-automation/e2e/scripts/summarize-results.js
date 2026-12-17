@@ -41,6 +41,7 @@ function walk(suite, file) {
       else if (t.status === 'expected') status = expectedFail ? 'expected-fail' : 'passed';
       else status = 'failed';
       const defect = (t.annotations || []).find((a) => a.type === 'open-defect');
+      const [defectId, ...defectReason] = (defect?.description ?? '').split(':');
       const skip = (t.annotations || []).find((a) => a.type === 'skip');
       const tc = (spec.title.match(/\[(TC-[A-Z]+-[A-Z]+-\d{3})\]/) || [])[1] || null;
       const priority = (spec.title.match(/@(P\d)/) || [])[1] || null;
@@ -54,7 +55,8 @@ function walk(suite, file) {
         status,
         durationMs: last.duration || 0,
         retries: Math.max(0, t.results.length - 1),
-        openDefect: defect ? defect.description.split(':')[0] : null,
+        openDefect: defectId || null,
+        openDefectReason: defectReason.join(':').trim() || null,
         skipReason: skip ? skip.description || null : null,
         error: status === 'failed' ? error : null,
       });
